@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Integrada de Transporte · Prototipo</title>
+<meta name="description" content="Prototipo web del Sistema Integrado de Gestión de Transporte Público (Programación II, UTEC).">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="20" cy="20" r="7" fill="currentColor"/></svg>
+    <div>
+      <strong>Red Integrada</strong>
+      <span>Una tarjeta para bus, metro y tranvía</span>
+    </div>
+  </div>
+  <nav class="pestanas" role="tablist">
+    <button role="tab" data-vista="validador" aria-selected="true">Validador</button>
+    <button role="tab" data-vista="tarjeta" aria-selected="false">Tarjeta</button>
+    <button role="tab" data-vista="red" aria-selected="false">Red</button>
+    <button role="tab" data-vista="operador" aria-selected="false">Operador</button>
+  </nav>
+  <div class="reloj" title="Reloj simulado del sistema">
+    <label>Fecha <input type="date" id="relojFecha"></label>
+    <label>Hora <input type="time" id="relojHora"></label>
+    <div class="avanzar">
+      <button data-min="5">+5 min</button>
+      <button data-min="15">+15 min</button>
+      <button data-min="31">+31 min</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="vista-validador" class="vista activa">
+    <div class="columnas">
+      <div class="panel">
+        <h2>Pasar la tarjeta</h2>
+        <p class="ayuda">Así funcionaría el torniquete de una estación: el pasajero acerca su tarjeta, elige su destino y el sistema valida, calcula la tarifa y cobra.</p>
+        <label class="campo">Tarjeta
+          <select id="vTarjeta"></select>
+        </label>
+        <div class="medios" id="vMedios" role="radiogroup" aria-label="Medio de transporte"></div>
+        <div class="dos">
+          <label class="campo">Estación de origen <select id="vOrigen"></select></label>
+          <label class="campo">Estación de destino <select id="vDestino"></select></label>
+        </div>
+        <div class="cotizacion" id="vCotizacion"></div>
+        <button class="principal" id="vPasar">Pasar tarjeta</button>
+      </div>
+
+      <div class="pantalla" id="vPantalla" aria-live="polite">
+        <div class="pantalla-vacia">
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="10" width="76" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M40 40c6-10 14-10 20 0s14 10 20 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          <p>Acerque su tarjeta</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Últimos viajes en el sistema</h3>
+      <div id="vUltimos"></div>
+    </div>
+  </section>
+
+  <section id="vista-tarjeta" class="vista">
+    <div class="columnas">
+      <div>
+        <label class="campo">Ver tarjeta <select id="tTarjeta"></select></label>
+        <div id="tVisual"></div>
+        <div class="panel">
+          <h3>Recargar</h3>
+          <div class="chips" id="tChips">
+            <button data-monto="5">S/ 5</button>
+            <button data-monto="10">S/ 10</button>
+            <button data-monto="20">S/ 20</button>
+          </div>
+          <div class="fila">
+            <input type="number" id="tMonto" min="0" step="0.10" placeholder="Otro monto">
+            <button id="tRecargar">Recargar</button>
+          </div>
+          <p class="mensaje" id="tMensaje" role="status"></p>
+          <button class="secundario" id="tEstado"></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Historial de la tarjeta</h3>
+        <div id="tHistorial"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vista-red" class="vista">
+    <div class="panel">
+      <h2>Red de transporte</h2>
+      <p class="ayuda">Rutas bidireccionales. Las estaciones con doble anillo son de conexión: allí se puede hacer transbordo.</p>
+      <div id="mapa"></div>
+    </div>
+    <div class="tarjetas3" id="redTarifas"></div>
+  </section>
+
+  <section id="vista-operador" class="vista">
+    <div class="kpis" id="oKpis"></div>
+    <div class="columnas">
+      <div class="panel">
+        <h3>Viajes por medio</h3>
+        <div id="oMedios"></div>
+        <h3>Registros por estación <small>(origen + destino)</small></h3>
+        <div id="oEstaciones"></div>
+      </div>
+      <div class="panel">
+        <h3>Registrar usuario y tarjeta</h3>
+        <form id="oForm" class="formulario">
+          <div class="dos">
+            <label class="campo">Código de usuario <input name="codigo" placeholder="U06" required></label>
+            <label class="campo">Código de tarjeta <input name="tarjeta" placeholder="T06" required></label>
+          </div>
+          <label class="campo">Nombre <input name="nombre" placeholder="Nombre y apellido" required></label>
+          <div class="dos">
+            <label class="campo">Tipo
+              <select name="tipo"><option>Regular</option><option>Estudiante</option><option>Adulto mayor</option></select>
+            </label>
+            <label class="campo">Saldo inicial (S/) <input name="saldo" type="number" min="0" step="0.10" value="10"></label>
+          </div>
+          <button class="principal" type="submit">Registrar</button>
+          <p class="mensaje" id="oMensaje" role="status"></p>
+        </form>
+        <h3>Usuarios y tarjetas</h3>
+        <div id="oUsuarios"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="titulo-fila">
+        <h3>Historial completo</h3>
+        <div class="fila">
+          <button class="secundario" id="oDemo">Reiniciar con datos de prueba</button>
+          <button class="secundario" id="oCasos">Cargar los 25 casos del informe</button>
+        </div>
+      </div>
+      <div id="oHistorial"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  Prototipo del proyecto <em>Sistema Integrado de Gestión de Transporte Público</em> · Programación II (CS6003) · UTEC 2026-II.
+  Mismas reglas que el programa en C++. Los datos se guardan solo en este navegador.
+</footer>
+
+<script src="sistema.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
